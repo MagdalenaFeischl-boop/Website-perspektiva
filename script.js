@@ -173,6 +173,49 @@
     return document.getElementById(id).value.trim();
   }
 
+  // Roboter-Check (hCaptcha): wird erst geladen, wenn das Häkchen zur
+  // Datenschutzerklärung gesetzt ist. Vorher gibt es keine Verbindung zu hCaptcha.
+  // Der Site Key ist der öffentliche Schlüssel von Web3Forms für kostenlose Konten.
+  var HCAPTCHA_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
+  var captchaField = document.getElementById("captchaField");
+  var consentBox = document.getElementById("fConsent");
+  var captchaWidget = null;
+  var captchaRequested = false;
+
+  window.perspektivaCaptchaReady = function () {
+    captchaWidget = window.hcaptcha.render("hcaptchaBox", {
+      sitekey: HCAPTCHA_SITEKEY,
+      theme: "light",
+      callback: function () {
+        captchaField.classList.remove("has-error");
+      },
+    });
+  };
+
+  function loadCaptcha() {
+    captchaField.hidden = false;
+    if (captchaRequested || !FORM_ACCESS_KEY) return;
+    captchaRequested = true;
+    var s = document.createElement("script");
+    s.src = "https://js.hcaptcha.com/1/api.js?render=explicit&hl=de&onload=perspektivaCaptchaReady";
+    s.async = true;
+    s.defer = true;
+    s.onerror = function () {
+      captchaRequested = false;
+      showStatus("Der Spam-Schutz konnte nicht geladen werden. Bitte schreiben Sie mir direkt an " + CONTACT_MAIL + ".", true);
+    };
+    document.head.appendChild(s);
+  }
+
+  function resetCaptcha() {
+    if (window.hcaptcha && captchaWidget !== null) window.hcaptcha.reset(captchaWidget);
+  }
+
+  consentBox.addEventListener("change", function () {
+    if (consentBox.checked) loadCaptcha();
+    else captchaField.hidden = true;
+  });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var valid = true;
@@ -190,6 +233,14 @@
     var consentField = document.getElementById("fConsent");
     consentField.closest(".form-field").classList.toggle("has-error", !consentField.checked);
     if (!consentField.checked) valid = false;
+
+    // Roboter-Check: nur nötig, wenn das Formular an den Dienst gesendet wird.
+    var captchaToken = "";
+    if (FORM_ENDPOINT && FORM_ACCESS_KEY && consentField.checked) {
+      captchaToken = window.hcaptcha && captchaWidget !== null ? window.hcaptcha.getResponse(captchaWidget) : "";
+      captchaField.classList.toggle("has-error", !captchaToken);
+      if (!captchaToken) valid = false;
+    }
 
     if (!valid) {
       formStatus.classList.remove("is-visible");
@@ -212,10 +263,13 @@
       data.access_key = FORM_ACCESS_KEY;
       data.subject = "Anfrage über die Website";
       data.from_name = "perspektiva Website";
+      if (captchaToken) data["h-captcha-response"] = captchaToken;
     }
 
     function done() {
       form.reset();
+      resetCaptcha();
+      captchaField.hidden = true;
       servicePill.classList.remove("is-visible");
     }
 
@@ -238,6 +292,7 @@
         })
         .catch(function () {
           showStatus("Das hat leider nicht geklappt. Bitte schreiben Sie mir direkt an " + CONTACT_MAIL + ".", true);
+          resetCaptcha();
         })
         .then(function () {
           submitBtn.disabled = false;

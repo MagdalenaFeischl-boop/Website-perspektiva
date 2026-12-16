@@ -13,7 +13,7 @@
 <meta property="og:title" content="Social Media &amp; Webdesign in Oberösterreich und Wien | perspektiva" />
 <meta property="og:description" content="Social Media, Webdesign, Paid Advertising und Creatives aus einer Hand. Persönlich, unkompliziert und mit Weitblick." />
 <meta property="og:url" content="https://mit-perspektiva.at/" />
-<meta property="og:image" content="https://mit-perspektiva.at/assets/og-image.png" />
+<meta property="og:image" content="https://mit-perspektiva.at/assets/og-image.png?v=2" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -31,12 +31,12 @@
   "slogan": "Kommunikation mit Weitblick",
   "description": "Social Media, Webdesign, Paid Advertising und Creatives aus einer Hand für Kleinunternehmen, Selbstständige und lokale Betriebe in Oberösterreich und Wien.",
   "url": "https://mit-perspektiva.at/",
-  "image": "https://mit-perspektiva.at/assets/og-image.png",
+  "image": "https://mit-perspektiva.at/assets/og-image.png?v=2",
   "email": "Magdalena@mitperspektiva.onmicrosoft.com",
   "founder": { "@type": "Person", "name": "Magdalena Feischl" },
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Bösendorferstraße 10/5",
+    "streetAddress": "Bösendorferstraße 5/10",
     "postalCode": "1010",
     "addressLocality": "Wien",
     "addressCountry": "AT"
@@ -369,7 +369,7 @@
 
           <div class="contact-info">
             <a href="mailto:Magdalena@mitperspektiva.onmicrosoft.com">Magdalena@mitperspektiva.onmicrosoft.com</a>
-            <span>Bösendorferstraße 10/5, 1010 Wien</span>
+            <span>Bösendorferstraße 5/10, 1010 Wien</span>
           </div>
 
           <svg class="contact-dots" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -425,9 +425,14 @@
           <div class="form-field full consent">
             <label class="consent-label" for="fConsent">
               <input type="checkbox" id="fConsent" name="datenschutz" required />
-              <span>Ich habe die <a href="datenschutz.html">Datenschutzerklärung</a> gelesen und bin damit einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage verwendet werden. <span class="req">*</span></span>
+              <span>Ich habe die <a href="datenschutz.html">Datenschutzerklärung</a> gelesen und bin damit einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage verwendet werden. Mit dem Häkchen wird außerdem der Spam-Schutz hCaptcha geladen (Datenübertragung an hCaptcha, siehe Datenschutzerklärung). <span class="req">*</span></span>
             </label>
             <span class="field-error">Bitte stimmen Sie der Datenschutzerklärung zu.</span>
+          </div>
+
+          <div class="form-field full captcha-field" id="captchaField" hidden>
+            <div id="hcaptchaBox"></div>
+            <span class="field-error" id="captchaError">Bitte bestätigen Sie, dass Sie kein Roboter sind.</span>
           </div>
 
           <input type="text" name="_gotcha" id="fHoney" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />

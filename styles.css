@@ -2130,3 +2130,12 @@ mark.todo {
   padding: 0.05em 0.3em;
   border-radius: 4px;
 }
+
+/* Roboter-Check (hCaptcha) */
+.captcha-field[hidden] {
+  display: none;
+}
+
+.captcha-field {
+  min-height: 78px;
+}
