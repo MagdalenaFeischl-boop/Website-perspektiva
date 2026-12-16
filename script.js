@@ -189,6 +189,9 @@
       callback: function () {
         captchaField.classList.remove("has-error");
       },
+      "expired-callback": function () {
+        captchaField.classList.add("has-error");
+      },
     });
   };
 
@@ -282,16 +285,26 @@
         body: JSON.stringify(data),
       })
         .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json().catch(function () { return {}; });
+          return res.json().catch(function () { return {}; }).then(function (json) {
+            if (!res.ok || json.success === false) {
+              var err = new Error("HTTP " + res.status);
+              err.apiMessage = json.message || "";
+              throw err;
+            }
+            return json;
+          });
         })
-        .then(function (json) {
-          if (json.success === false) throw new Error("rejected");
+        .then(function () {
           showStatus("Danke für Ihre Nachricht! Ich melde mich schnellstmöglich bei Ihnen.", false);
           done();
         })
-        .catch(function () {
-          showStatus("Das hat leider nicht geklappt. Bitte schreiben Sie mir direkt an " + CONTACT_MAIL + ".", true);
+        .catch(function (err) {
+          if (window.console) console.error("Formular:", err && err.message, err && err.apiMessage);
+          if (err && /captcha/i.test(err.apiMessage || "")) {
+            showStatus("Der Roboter-Check ist abgelaufen oder konnte nicht geprüft werden. Bitte lösen Sie ihn noch einmal und senden Sie das Formular erneut.", true);
+          } else {
+            showStatus("Das hat leider nicht geklappt. Bitte schreiben Sie mir direkt an " + CONTACT_MAIL + ".", true);
+          }
           resetCaptcha();
         })
         .then(function () {
