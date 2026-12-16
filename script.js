@@ -152,35 +152,105 @@
   });
 
   /* ------------------------------------------------------ contact form -- */
+  // Anfragen gehen an den Formular-Dienst, dessen Adresse hier steht
+  // (z. B. "https://formspree.io/f/xxxxxxxx"). Solange das Feld leer ist,
+  // öffnet sich stattdessen das E-Mail-Programm mit einer vorbereiteten Nachricht.
+  var FORM_ENDPOINT = "https://api.web3forms.com/submit";
+  var FORM_ACCESS_KEY = "52a34768-ba08-4728-87cb-fb35258c1ea1";
+  var CONTACT_MAIL = "Magdalena@mitperspektiva.onmicrosoft.com";
+
   var form = document.getElementById("contactForm");
   var formStatus = document.getElementById("formStatus");
+  var formStatusText = document.getElementById("formStatusText");
+
+  function showStatus(text, isError) {
+    formStatusText.textContent = text;
+    formStatus.classList.toggle("is-error", !!isError);
+    formStatus.classList.add("is-visible");
+  }
+
+  function fieldValue(id) {
+    return document.getElementById(id).value.trim();
+  }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var valid = true;
 
     var emailField = document.getElementById("fEmail");
-    var emailWrap = emailField.closest(".form-field");
     var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value.trim());
-    emailWrap.classList.toggle("has-error", !emailOk);
+    emailField.closest(".form-field").classList.toggle("has-error", !emailOk);
     if (!emailOk) valid = false;
 
     var msgField = document.getElementById("fNachricht");
-    var msgWrap = msgField.closest(".form-field");
     var msgOk = msgField.value.trim().length > 0;
-    msgWrap.classList.toggle("has-error", !msgOk);
+    msgField.closest(".form-field").classList.toggle("has-error", !msgOk);
     if (!msgOk) valid = false;
+
+    var consentField = document.getElementById("fConsent");
+    consentField.closest(".form-field").classList.toggle("has-error", !consentField.checked);
+    if (!consentField.checked) valid = false;
 
     if (!valid) {
       formStatus.classList.remove("is-visible");
       return;
     }
 
-    // NOTE: no backend is connected yet. Wire this up to a form service
-    // (e.g. Formspree, Netlify Forms, EmailJS) before going live.
-    formStatus.classList.add("is-visible");
-    form.reset();
-    servicePill.classList.remove("is-visible");
+    // Spam-Falle: Dieses Feld sehen nur Bots.
+    if (document.getElementById("fHoney").value) return;
+
+    var data = {
+      vorname: fieldValue("fVorname"),
+      nachname: fieldValue("fNachname"),
+      unternehmen: fieldValue("fUnternehmen"),
+      position: fieldValue("fPosition"),
+      email: fieldValue("fEmail"),
+      nachricht: fieldValue("fNachricht"),
+    };
+
+    if (FORM_ACCESS_KEY) {
+      data.access_key = FORM_ACCESS_KEY;
+      data.subject = "Anfrage über die Website";
+      data.from_name = "perspektiva Website";
+    }
+
+    function done() {
+      form.reset();
+      servicePill.classList.remove("is-visible");
+    }
+
+    if (FORM_ENDPOINT) {
+      var submitBtn = form.querySelector("button[type=submit]");
+      submitBtn.disabled = true;
+      fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data),
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json().catch(function () { return {}; });
+        })
+        .then(function (json) {
+          if (json.success === false) throw new Error("rejected");
+          showStatus("Danke für Ihre Nachricht! Ich melde mich schnellstmöglich bei Ihnen.", false);
+          done();
+        })
+        .catch(function () {
+          showStatus("Das hat leider nicht geklappt. Bitte schreiben Sie mir direkt an " + CONTACT_MAIL + ".", true);
+        })
+        .then(function () {
+          submitBtn.disabled = false;
+        });
+      return;
+    }
+
+    var name = [data.vorname, data.nachname].filter(Boolean).join(" ");
+    var body = data.nachricht + "\n\n" + [name, data.position, data.unternehmen, data.email].filter(Boolean).join("\n");
+    window.location.href =
+      "mailto:" + CONTACT_MAIL + "?subject=" + encodeURIComponent("Anfrage über die Website") + "&body=" + encodeURIComponent(body);
+    showStatus("Ihr E-Mail-Programm öffnet sich mit einer vorbereiteten Nachricht. Bitte senden Sie sie dort ab.", false);
+    done();
   });
 
   /* ------------------------------------------------- photo parallax -- */
