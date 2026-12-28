@@ -156,8 +156,8 @@
   // (z. B. "https://formspree.io/f/xxxxxxxx"). Solange das Feld leer ist,
   // öffnet sich stattdessen das E-Mail-Programm mit einer vorbereiteten Nachricht.
   var FORM_ENDPOINT = "https://api.web3forms.com/submit";
-  var FORM_ACCESS_KEY = "eb28ad29-1aaa-4d9e-a2e5-21479ab0164e";
-  var CONTACT_MAIL = "magdalena.feischl@icloud.com";
+  var FORM_ACCESS_KEY = "52a34768-ba08-4728-87cb-fb35258c1ea1";
+  var CONTACT_MAIL = "Magdalena@mit-perspektiva.at";
 
   var form = document.getElementById("contactForm");
   var formStatus = document.getElementById("formStatus");
